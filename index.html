@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Phone Skate</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@500;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d0d10;color:#f5f5f0;font:500 15px Inter,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+main{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:16px;display:flex;flex-direction:column;gap:12px;text-align:center}
+header{display:flex;justify-content:space-between;align-items:center}
+h1,h2,#trick,.stat b{font-family:Bungee,Impact,sans-serif;font-weight:400}
+h1{font-size:22px;color:#d7ff3e}
+button{font:800 15px Inter,system-ui,sans-serif;border:0;border-radius:12px;padding:12px 16px;background:#24242b;color:#f5f5f0}
+button.on,#start{background:#d7ff3e;color:#0d0d10}
+button:disabled{opacity:.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#17171c;border-radius:14px;padding:8px;color:#8d8d99;font-size:11px;letter-spacing:1px}
+.stat b{display:block;font-size:22px;color:#f5f5f0}
+#stage{position:relative;flex:1;min-height:320px;border-radius:24px;background:radial-gradient(ellipse at center,#2a2a35,#141418 70%);perspective:900px;display:flex;align-items:center;justify-content:center}
+#who{position:absolute;top:12px;left:14px;font-size:11px;letter-spacing:2px;color:#8d8d99}
+#floor,#board{position:relative;width:84px;height:270px;transform-style:preserve-3d}
+#floor{transform:rotateX(48deg) rotateZ(-22deg)}
+.face,.ply,.base,.post,.hanger,.axle,.wheel{position:absolute}
+.face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.ply{inset:0;border-radius:42px}
+.face{inset:0;border-radius:42px;border:2px solid #d9a066;display:flex;justify-content:center}
+#top{background:repeating-linear-gradient(45deg,#202024 0 2px,#27272c 2px 4px);transform:translateZ(5px);padding-top:22px;font:800 10px Inter,sans-serif;letter-spacing:2px;color:#d7ff3e}
+#bottom{background:linear-gradient(#ff5c39,#ff2e88 50%,#6c4bff);transform:rotateY(180deg) translateZ(5px);align-items:center;font:400 17px Bungee,Impact,sans-serif;writing-mode:vertical-rl}
+.base{width:30px;height:30px;border-radius:5px;background:#6f737f;border:1px solid #4a4d57}
+.post{width:20px;height:14px;background:#80848f}
+.hanger{width:58px;height:12px;border-radius:5px;background:#c3c7d1;border:1px solid #777b86}
+.axle{width:96px;height:4px;background:#8b8f99}
+.wheel{width:22px;height:22px;border-radius:50%;background:#e8dfbd}
+.wheel.side{background:radial-gradient(circle,#555 0 3px,#c9ccd4 4px 5px,#fff6dc 6px)}
+#trick{font-size:24px;min-height:30px;color:#d7ff3e}
+.s{color:#a2a2ad;font-size:13px;line-height:1.45;min-height:19px}
+#start{padding:17px;font-size:17px}
+.sheet{position:fixed;inset:0;background:#0d0d10;overflow:auto;padding:16px;display:none}
+.sheet>div{max-width:430px;margin:0 auto}
+.sheet header{margin-bottom:16px}
+h2{font-size:20px}
+#list button,.row{display:block;width:100%;text-align:left;margin-bottom:8px;background:#17171c}
+.row{border-radius:14px;padding:14px}
+.row button{margin:10px 8px 0 0}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#game{display:none;background:#17171c;border-radius:14px;padding:10px;line-height:1.5}
+#game button{margin:6px 4px 0;padding:7px 12px}
+#status{display:block;white-space:pre-line}
+#tut{position:fixed;left:0;right:0;bottom:0;display:none;background:#1d1d24;border-top:2px solid #d7ff3e;border-radius:20px 20px 0 0;padding:16px;text-align:center;z-index:2}
+#tut p{margin:8px auto;max-width:400px;line-height:1.45}
+#tut button{margin:4px}
+.swatch{height:14px;border-radius:7px;margin-top:8px}
+</style></head><body>
+<main>
+<header><h1>PHONE SKATE</h1><div><button id="open">Tricks</button> <button id="gear">Settings</button></div></header>
+<div class="stats"><div class="stat">SCORE<b id="score">0</b></div><div class="stat">STREAK<b id="streak">0</b></div><div class="stat">BEST<b id="best">0</b></div></div>
+<nav><button id="chalBtn">Challenge</button><button id="boardBtn">Boards</button></nav>
+<div id="game"><span id="status"></span><button id="demo" class="on">Show</button><button id="skip">Skip</button><button id="quit">Quit</button></div>
+<div id="stage"><div id="who"></div><div id="floor"><div id="board"><div class="ply" style="transform:translateZ(-4px);background:#d9a066"></div><div class="ply" style="transform:translateZ(-3px);background:#8a5a32"></div><div class="ply" style="transform:translateZ(-2px);background:#d9a066"></div><div class="ply" style="transform:translateZ(-1px);background:#8a5a32"></div><div class="ply" style="transform:translateZ(0px);background:#d9a066"></div><div class="ply" style="transform:translateZ(1px);background:#8a5a32"></div><div class="ply" style="transform:translateZ(2px);background:#d9a066"></div><div class="ply" style="transform:translateZ(3px);background:#8a5a32"></div><div class="ply" style="transform:translateZ(4px);background:#d9a066"></div><div class="face" id="top"></div><div class="face" id="bottom">PHONE SKATE</div><div class="base" style="left:27px;top:51px;transform:translateZ(-6px)"></div><div class="base" style="left:27px;top:51px;transform:translateZ(-7px)"></div><div class="base" style="left:27px;top:51px;transform:translateZ(-8px)"></div><div class="post" style="left:32px;top:59px;transform:translateZ(-14px) translateY(-4px) rotateX(90deg)"></div><div class="post" style="left:32px;top:59px;transform:translateZ(-14px) translateY(0px) rotateX(90deg)"></div><div class="post" style="left:32px;top:59px;transform:translateZ(-14px) translateY(4px) rotateX(90deg)"></div><div class="hanger" style="left:13px;top:60px;transform:translateZ(-18px)"></div><div class="hanger" style="left:13px;top:60px;transform:translateZ(-19px)"></div><div class="hanger" style="left:13px;top:60px;transform:translateZ(-20px)"></div><div class="hanger" style="left:13px;top:60px;transform:translateZ(-21px)"></div><div class="hanger" style="left:13px;top:60px;transform:translateZ(-22px)"></div><div class="hanger" style="left:13px;top:60px;transform:translateZ(-23px)"></div><div class="hanger" style="left:13px;top:60px;transform:translateZ(-24px)"></div><div class="axle" style="left:-6px;top:64px;transform:translateZ(-20px)"></div><div class="axle" style="left:-6px;top:64px;transform:translateZ(-21px)"></div><div class="axle" style="left:-6px;top:64px;transform:translateZ(-22px)"></div><div class="wheel side" style="left:-23px;top:55px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:-21px;top:55px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:-19px;top:55px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:-17px;top:55px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:-15px;top:55px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:-13px;top:55px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:-11px;top:55px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:-9px;top:55px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel side" style="left:-7px;top:55px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel side" style="left:69px;top:55px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:71px;top:55px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:73px;top:55px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:75px;top:55px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:77px;top:55px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:79px;top:55px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:81px;top:55px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:83px;top:55px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel side" style="left:85px;top:55px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="base" style="left:27px;top:189px;transform:translateZ(-6px)"></div><div class="base" style="left:27px;top:189px;transform:translateZ(-7px)"></div><div class="base" style="left:27px;top:189px;transform:translateZ(-8px)"></div><div class="post" style="left:32px;top:197px;transform:translateZ(-14px) translateY(-4px) rotateX(90deg)"></div><div class="post" style="left:32px;top:197px;transform:translateZ(-14px) translateY(0px) rotateX(90deg)"></div><div class="post" style="left:32px;top:197px;transform:translateZ(-14px) translateY(4px) rotateX(90deg)"></div><div class="hanger" style="left:13px;top:198px;transform:translateZ(-18px)"></div><div class="hanger" style="left:13px;top:198px;transform:translateZ(-19px)"></div><div class="hanger" style="left:13px;top:198px;transform:translateZ(-20px)"></div><div class="hanger" style="left:13px;top:198px;transform:translateZ(-21px)"></div><div class="hanger" style="left:13px;top:198px;transform:translateZ(-22px)"></div><div class="hanger" style="left:13px;top:198px;transform:translateZ(-23px)"></div><div class="hanger" style="left:13px;top:198px;transform:translateZ(-24px)"></div><div class="axle" style="left:-6px;top:202px;transform:translateZ(-20px)"></div><div class="axle" style="left:-6px;top:202px;transform:translateZ(-21px)"></div><div class="axle" style="left:-6px;top:202px;transform:translateZ(-22px)"></div><div class="wheel side" style="left:-23px;top:193px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:-21px;top:193px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:-19px;top:193px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:-17px;top:193px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:-15px;top:193px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:-13px;top:193px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:-11px;top:193px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:-9px;top:193px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel side" style="left:-7px;top:193px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel side" style="left:69px;top:193px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:71px;top:193px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:73px;top:193px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:75px;top:193px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:77px;top:193px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:79px;top:193px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:81px;top:193px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel" style="left:83px;top:193px;transform:translateZ(-21px) rotateY(90deg)"></div><div class="wheel side" style="left:85px;top:193px;transform:translateZ(-21px) rotateY(90deg)"></div></div></div></div>
+<div id="trick">Ready?</div>
+<div id="info" class="s">Hold flat, screen up, top pointing away from you.</div>
+<div id="hold" class="s"></div>
+<button id="start">Start</button>
+<div class="s">Play over a bed or couch. Gentle tosses only.</div>
+</main>
+<div class="sheet" id="index"><div><header><h2>TRICK INDEX</h2><button id="close">Close</button></header><div id="list"></div></div></div>
+<div class="sheet" id="settings"><div><header><h2>SETTINGS</h2><button id="done">Done</button></header>
+<div class="row">Stance<br><button id="reg" class="on">Regular</button><button id="gof">Goofy</button></div>
+<div class="row">Sounds<br><button id="snd" class="on">On</button></div><div class="row">Help<br><button id="again">Replay tutorial</button></div></div></div>
+<div class="sheet" id="boards"><div><header><h2>BOARDS</h2><button id="boardClose">Close</button></header><p class="s" id="total"></p><br><div id="designs"></div>
+<div class="row">Your photo on the bottom<br><br><input type="file" id="file" accept="image/*"><p class="s" id="photoNote"></p><button id="nophoto">Remove photo</button></div>
+<p class="s">Tap the board on the main screen to see the bottom.</p></div></div>
+<div id="tut"><h2 id="tutTitle"></h2><p id="tutText"></p><button id="tutStance"></button><button id="tutSkip">Skip</button><button id="tutNext" class="on">Next</button></div>
+<script>
+const $=id=>document.getElementById(id);
+let stance='regular',mode='idle',score=0,last=0,cal,flip=0,spin=1,sf=1,ss=1,flatZ=1,az=0,air=null;
+let anim=0;
+function pose(roll,yaw,end,hop){$('board').style.transform=`translateZ(${hop}px) rotateZ(${yaw}deg) rotateX(${end}deg) rotateY(${roll}deg)`;}
+function play(f,s,e,bail,late){
+ cancelAnimationFrame(anim);const t0=performance.now();
+ const roll=360*f*(stance=='regular'?-1:1)+(bail?180:0),yaw=180*s*(stance=='regular'?1:-1),end=360*e;
+ const step=()=>{const p=Math.max(0,Math.min((performance.now()-t0)/900,1));
+  const r=late?Math.max(0,p*2-1):p;pose(roll*r,yaw*r,end*r,70*Math.sin(Math.PI*p));if(p<1)anim=requestAnimationFrame(step);};
+ step();
+}
+const TRICKS=[['Kickflip',1,0],['Heelflip',-1,0],['Backside 180 Shuvit',0,1],['Frontside 180 Shuvit',0,-1],['Backside 360 Shuvit',0,2],['Frontside 360 Shuvit',0,-2],['Varial Kickflip',1,1],['Varial Heelflip',-1,-1],['Hardflip',1,-1],['Inward Heelflip',-1,1],['360 Flip (Tre)',1,2],['Laser Flip',-1,-2],['360 Hardflip',1,-2],['360 Inward Heelflip',-1,2],['Double Kickflip',2,0],['Double Heelflip',-2,0],['End Over End',0,0,1],['Late Kickflip',1,0,0,1],['Late Heelflip',-1,0,0,1]];
+function how(f,s,e,late){
+ const p=[];if(late)p.push('toss it flat, then flick it in mid-air');if(f)p.push((Math.abs(f)>1?'flip twice, ':'flip, ')+((f>0)==(stance=='regular')?'left':'right')+' edge going down first');
+ if(s)p.push('spin '+Math.abs(s*180)+'° '+((s>0)==(stance=='regular')?'clockwise':'counterclockwise'));
+ if(e)p.push('tumble nose over tail');return p.join(' + ');
+}
+function showIndex(){
+ $('list').innerHTML='<p class="s">Unlocked '+done.length+' of '+TRICKS.length+'. Land a trick to unlock it.</p><br>';
+ TRICKS.forEach(([n,f,s,e=0,late=0])=>{const b=document.createElement('button');
+  b.innerHTML=(done.includes(n)?'✅ ':'🔒 ')+n+'<div class="s">'+how(f,s,e,late)+'</div>';
+  b.onclick=()=>{$('index').style.display='none';scrollTo(0,0);say(n,how(f,s,e,late));play(f,s,e,false,late);};
+  $('list').appendChild(b);});
+ $('index').style.display='block';
+}
+$('gear').onclick=()=>$('settings').style.display='block';$('done').onclick=()=>$('settings').style.display='none';
+$('open').onclick=showIndex;$('close').onclick=()=>$('index').style.display='none';
+function setStance(s){stance=s;cancelAnimationFrame(anim);pose(0,0,0,0);
+$('reg').className=s=='regular'?'on':'';$('gof').className=s=='goofy'?'on':'';
+$('who').textContent=s=='regular'?'REGULAR':'GOOFY';
+$('hold').textContent=(s=='regular'?'Left':'Right')+' edge is your heel side.';}
+$('reg').onclick=()=>setStance('regular');$('gof').onclick=()=>setStance('goofy');setStance('regular');
+let streak=0,best=0,sound=true;
+try{best=+localStorage.getItem('best')||0;}catch(e){}
+$('best').textContent=best;
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'On':'Off';$('snd').className=sound?'on':'';};
+function say(t,i){$('trick').textContent=t;$('info').textContent=i;}
+
+let audio;
+function cheer(){
+ if(!audio||!sound)return;audio.resume();
+ [523,659,784,1047].forEach((hz,i)=>{const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+i*.09;
+  o.type='square';o.frequency.value=hz;v.gain.setValueAtTime(.15,t);v.gain.exponentialRampToValueAtTime(.001,t+.25);
+  o.connect(v);v.connect(audio.destination);o.start(t);o.stop(t+.25);});
+}
+$('start').onclick=async()=>{
+ try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume();}catch(e){}
+ try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission&&await DeviceMotionEvent.requestPermission()!='granted')return say('Blocked','Allow Motion & Orientation access, then try again.');}
+ catch(e){return say('Blocked','This page cannot use motion sensors here.');}
+ addEventListener('devicemotion',onMotion);
+ $('start').textContent='Setting up...';$('start').disabled=true;
+ calibrate(1);
+ setTimeout(()=>{if(!last){$('start').disabled=false;$('start').textContent='Start';}if(!last)say('No sensor','Open this in Safari or Chrome on a phone, from an https link.');},2000);
+};
+// Setup learns which sensor axis is which, since phones differ.
+function calibrate(step){mode='wait';
+ say('Setup '+step+'/2',step==1?'Get ready: you will tip the phone\'s RIGHT edge (the long edge on the right when upright) down a quarter turn.':'Get ready: you will spin the phone flat, CLOCKWISE, a quarter turn.');
+ setTimeout(()=>{mode='cal';cal={step,sum:[0,0,0]};say('GO!',step==1?'Tip the right edge down now. Do not tip it back.':'Spin it clockwise now, screen up. Do not spin it back.');
+  setTimeout(finishCal,1800);},3000);
+}
+function finishCal(){
+ const s=cal.sum.map(Math.abs);let i=s.indexOf(Math.max(...s));
+ if(s[i]<40||(cal.step==2&&i==flip)){say('Again','Did not catch that.');return setTimeout(()=>calibrate(cal.step),1200);}
+ if(cal.step==1){flip=i;sf=Math.sign(cal.sum[i]);calibrate(2);}
+ else{spin=i;ss=Math.sign(cal.sum[i]);flatZ=Math.sign(az)||1;mode='play';say('Ready','Toss and catch!');status();$('start').disabled=false;$('start').textContent='Redo setup';}
+}
+function onMotion(e){
+ const a=e.accelerationIncludingGravity,r=e.rotationRate;if(!a||!r||a.x==null||r.alpha==null)return;
+ const now=performance.now(),dt=last?Math.min((now-last)/1000,.05):0;last=now;az=a.z;
+ const w=[r.alpha,r.beta,r.gamma],g=Math.hypot(a.x,a.y,a.z);
+ if(mode=='cal')w.forEach((v,i)=>cal.sum[i]+=v*dt);
+ if(mode!='play'||busy())return;
+ if(!air){if(g<5){air={t:now,sum:w.map(v=>v*dt),calm:0,onset:null};pop();}return;}
+ w.forEach((v,i)=>air.sum[i]+=v*dt);
+ const time=now-air.t;
+ if(air.onset===null&&Math.hypot(...w)>300)air.onset=time;
+ const turned=Math.hypot(...air.sum);
+ air.calm=(Math.abs(g-9.8)<2&&Math.hypot(...w)<120)?air.calm+dt:0;
+ if((g>15&&time>80&&turned>90)||air.calm>.1){const done=air;air=null;if(time>150)land(done.sum,time,done.onset>250);}
+ else if(time>2500)air=null;
+}
+function name(f,s){ // f: + is kickflip (turns). s: + is backside (half turns)
+ const n=Math.abs(f),h=Math.abs(s),kick=f>0,bs=s>0,side=bs?'Backside ':'Frontside ';
+ const base=kick?'Kickflip':'Heelflip',many=['','','Double ','Triple '][n]??n+'x ';
+ if(!n)return side+(h*180)+' Shuvit';
+ if(!h)return many+base;
+ if(n==1&&h==1)return kick?(bs?'Varial Kickflip':'Hardflip'):(bs?'Inward Heelflip':'Varial Heelflip');
+ if(n==1&&h==2)return kick?(bs?'360 Flip (Tre)':'360 Hardflip'):(bs?'360 Inward Heelflip':'Laser Flip');
+ return many+base+' + '+side+(h*180);
+}
+function land(sum,time,lateStart){
+ const reg=stance=='regular';
+ const roll=sum[flip]*sf,yaw=sum[spin]*ss,end=sum[3-flip-spin];
+ const f=Math.round(roll*(reg?-1:1)/360)||0,s=Math.round(yaw*(reg?1:-1)/180)||0;
+ const e=Math.abs(end)>270&&!f?Math.sign(end):0,late=lateStart&&!e&&!!(f||s),trick=e?'End Over End':(late?'Late ':'')+name(f,s);
+ if(!f&&!s&&!e)return say('No trick','Flip or spin it, then catch.');
+ mode='check';say(trick,'...');
+ setTimeout(()=>{mode='play';
+  const ok=Math.sign(az)==flatZ,pts=Math.round(time/10)+Math.abs(f)*100+Math.abs(s)*50;
+  if(ok){score+=pts;streak++;cheer();if(score>best){best=score;try{localStorage.setItem('best',best);}catch(e){}}}else streak=0;
+  $('streak').textContent=streak;$('best').textContent=best;
+  play(f,e?0:s,e,!ok,late);
+  $('info').textContent=(ok?'LANDED +'+pts:'BAIL! Screen was not up')+' · air '+(time/1000).toFixed(2)+'s · flip '+Math.round(Math.abs(roll))+'° · spin '+Math.round(Math.abs(yaw))+'°';
+  $('score').textContent=score;onResult(trick,ok,pts);},400);
+}
+
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){return d;}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}};
+let done=get('done',[]),total=get('total',0),design=get('design',0),photo=get('photo',''),game=null,under=false,tutStep=-1,tutLoop;
+const show=(id,on)=>$(id).style.display=on?'block':'none';
+function busy(){return tutStep>=0||['index','settings','boards'].some(id=>$(id).style.display=='block');}
+function tone(type,from,to,len,vol){
+ if(!audio||!sound)return;audio.resume();
+ const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime;
+ o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
+ v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+len);
+ o.connect(v);v.connect(audio.destination);o.start(t);o.stop(t+len);
+}
+function pop(){tone('triangle',420,120,.08,.4);}
+function thud(){tone('sine',130,40,.35,.6);}
+
+const DESIGNS=[['Sunset',0,'linear-gradient(#ff5c39,#ff2e88 50%,#6c4bff)'],['Mint',500,'linear-gradient(#b6ffd8,#17b890 60%,#0b4f6c)'],['Flame',1500,'linear-gradient(0deg,#d7002a,#ff7a00 45%,#ffe14d 70%,#18181c 71%)'],['Galaxy',3000,'radial-gradient(circle at 30% 25%,#fff 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,#fff 0 2px,transparent 3px),linear-gradient(#120b33,#5b2a9d,#0b1030)'],['Gold',6000,'linear-gradient(135deg,#7a5a10,#ffe58a,#b8860b,#fff3c0,#8a6a14)']];
+function paint(){const b=$('bottom');b.style.background=photo?'url('+photo+') center/cover':DESIGNS[design][2];b.textContent=photo?'':'PHONE SKATE';}
+function showBoards(){
+ $('total').textContent='Lifetime points: '+total;$('designs').innerHTML='';
+ DESIGNS.forEach(([n,need,bg],i)=>{const b=document.createElement('button');b.className='row';b.disabled=total<need;
+  b.innerHTML=(total<need?'🔒 '+n+' ('+need+' points)':n+(design==i&&!photo?' (using)':''))+'<div class="swatch" style="background:'+bg+'"></div>';
+  b.onclick=()=>{design=i;photo='';put('design',i);put('photo','');paint();showBoards();};$('designs').appendChild(b);});
+ show('boards',true);
+}
+$('boardBtn').onclick=showBoards;$('boardClose').onclick=()=>show('boards',false);
+$('nophoto').onclick=()=>{photo='';put('photo','');paint();$('photoNote').textContent='Photo removed.';};
+$('file').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;const img=new Image(),url=URL.createObjectURL(f);
+ img.onload=()=>{const c=document.createElement('canvas');c.width=252;c.height=810;
+  const k=Math.max(c.width/img.width,c.height/img.height),w=img.width*k,hh=img.height*k;
+  c.getContext('2d').drawImage(img,(c.width-w)/2,(c.height-hh)/2,w,hh);
+  photo=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(url);paint();
+  $('photoNote').textContent=put('photo',photo)?'Photo is on your board.':'On your board, but it could not be saved.';};
+ img.onerror=()=>$('photoNote').textContent='Could not read that picture. Try another.';img.src=url;
+};
+$('stage').onclick=()=>{if(tutStep>=0)return;under=!under;cancelAnimationFrame(anim);pose(under?180:0,0,0,0);};
+
+function status(msg){
+ show('game',!!game);if(!game)return;
+ $('status').textContent=(msg?msg+'\n':'')+'Land a '+game.target+'\nCompleted: '+game.count+(mode=='idle'?'\nPress Start below to throw.':'');
+}
+function nextTarget(){const pool=TRICKS.filter((t,i)=>i<15||t[4]).map(t=>t[0]).filter(n=>n!=game.target);game.target=pool[Math.floor(Math.random()*pool.length)];}
+$('chalBtn').onclick=()=>{game={count:0};nextTarget();status();};
+$('skip').onclick=()=>{nextTarget();status();};
+$('demo').onclick=()=>{const [n,f,s,e=0,late=0]=TRICKS.find(t=>t[0]==game.target);under=false;say(n,how(f,s,e,late));play(f,s,e,false,late);$('stage').scrollIntoView({block:'nearest',behavior:'smooth'});};
+$('quit').onclick=()=>{game=null;status();};
+function onResult(trick,ok,pts){
+ if(ok){total+=pts;put('total',total);if(TRICKS.some(t=>t[0]==trick)&&!done.includes(trick)){done.push(trick);put('done',done);}}
+ else thud();
+ if(!game)return;
+ if(ok&&trick==game.target){game.count++;total+=300;put('total',total);nextTarget();status('Nailed it! +300 board points');}
+ else status('Not yet. Try again.');
+}
+
+const STEPS=[['HOW TO HOLD IT',()=>'Hold your phone flat, screen up, top pointing away from you. Pick your stance. Toss low over a bed or couch.',0],
+ ['KICKFLIP',()=>'As you toss, push the '+(stance=='regular'?'left':'right')+' edge down so the phone rolls one full turn. Catch it screen up.',1],
+ ['HEELFLIP',()=>'As you toss, push the '+(stance=='regular'?'right':'left')+' edge down so the phone rolls one full turn. Catch it screen up.',-1]];
+function tutShow(){
+ const [title,text,f]=STEPS[tutStep];
+ $('tutTitle').textContent=title;$('tutText').textContent=text();
+ $('tutStance').textContent='Stance: '+(stance=='regular'?'Regular':'Goofy');
+ $('tutNext').textContent=tutStep==STEPS.length-1?'Got it':'Next';show('tut',true);
+ clearInterval(tutLoop);cancelAnimationFrame(anim);pose(0,0,0,0);
+ if(f){scrollTo(0,$('stage').offsetTop-8);play(f,0,0);tutLoop=setInterval(()=>play(f,0,0),1600);}
+}
+function tutEnd(){tutStep=-1;clearInterval(tutLoop);cancelAnimationFrame(anim);pose(0,0,0,0);show('tut',false);put('tut',1);scrollTo(0,0);}
+$('tutNext').onclick=()=>{if(++tutStep>=STEPS.length)return tutEnd();tutShow();};
+$('tutSkip').onclick=tutEnd;
+$('tutStance').onclick=()=>{setStance(stance=='regular'?'goofy':'regular');tutShow();};
+$('again').onclick=()=>{show('settings',false);tutStep=0;tutShow();};
+paint();
+if(!get('tut',0)){tutStep=0;tutShow();}
+</script></body></html>
